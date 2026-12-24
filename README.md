@@ -1,5 +1,7 @@
 # Integrated Fixed-Wing UAV System
 
+<p align="center"><strong>By Murodov Narimonjon Muxtorovich</strong></p>
+
 <p align="center">
   <img src="./docs/images/guide-cover.svg" alt="Fixed-wing UAV system guide: CubeOrange, Jetson, and ZR10 on an aircraft with two ground applications" width="100%">
 </p>
