@@ -47,6 +47,40 @@ flowchart LR
 
 The two computer-to-ground data paths are independent: detections use reliable TCP `5055`; ESC telemetry uses UDP `5056`. Within the Jetson, `mav_splitter.py` reads the CubeOrange MAVLink serial stream and fans it out to loopback UDP `14550` (ESC forwarder) and `14551` (mission vision process).
 
+### Service and packet flow
+
+The four Jetson processes can first be started manually for bench checks. For unattended operation, configure systemd units to run the same entrypoints; service unit files are not included in this repository. The splitter must be running for the two local MAVLink consumers to receive data.
+
+```mermaid
+flowchart LR
+  subgraph AIR["Aircraft and Jetson"]
+    ESC["Two Hobbywing ESCs"]
+    FC["CubeOrange"]
+    SPLIT["mav_splitter.py<br/>serial UART"]
+    FWD["esc_forwarder.py<br/>UDP input 14550"]
+    VISION["run.py<br/>UDP input 14551"]
+    CAMERA["SIYI ZR10"]
+    FILES["mission/images/<br/>image + GPS pairs"]
+    TX["air_transmitter.py<br/>watches images/"]
+    ESC -->|"ESC UART data"| FC
+    FC -->|"MAVLink over TELEM2"| SPLIT
+    SPLIT -->|"loopback UDP 14550"| FWD
+    SPLIT -->|"loopback UDP 14551"| VISION
+    CAMERA -->|"RTSP video"| VISION
+    VISION -->|"new detection files"| FILES
+    FILES --> TX
+  end
+  subgraph GROUND["Ground PC"]
+    GCS["Unified GCS<br/>TCP receiver 5055"]
+    STUDIO["ESC Telemetry Studio<br/>UDP listener 5056"]
+  end
+  FWD -->|"ESC telemetry JSON · UDP 5056"| STUDIO
+  TX -->|"image + GPS pair · TCP 5055"| GCS
+  GCS -.->|"ACK only after verification"| TX
+```
+
+The detection transmitter keeps each local file pair until it receives the matching verified GCS acknowledgement; a missing connection or invalid acknowledgement leaves the files available for retry. ESC telemetry is a separate UDP stream and does not depend on the GCS detection receiver.
+
 The existing component overview provides a second, visual view of the mission subsystem:
 
 ![Existing mission-system architecture overview](./uav-mission-suite/docs/images/architecture.png)
@@ -139,6 +173,13 @@ python3 -c "import tensorrt; print(tensorrt.__version__)"
 ls -l /dev/ttyTHS* 2>/dev/null
 dmesg | grep -iE 'ttyTHS|serial'
 python3 -m serial.tools.list_ports -v
+```
+
+Install the Python packages used by the Jetson-side forwarders and mission process:
+
+```bash
+sudo apt install python3-pip
+python3 -m pip install --user "numpy<2" pymavlink pyserial
 ```
 
 The mission splitter's **source default** is `/dev/ttyTHS1` at `115200`; that is only a default, not a confirmed device path for every Jetson image or wiring. Identify the actual port from runtime device listings, kernel messages, and the UART you connected. Then set `SERIAL_PORT` in the deployed copy of `mav_splitter.py` to that confirmed path and match `BAUD_RATE` to `SERIAL2_BAUD`. Never guess a `/dev/tty*` path. Add the `jetson` account to the `dialout` group if required, check whether `nvgetty` or another process owns the UART, and reboot/log in again after group changes.
