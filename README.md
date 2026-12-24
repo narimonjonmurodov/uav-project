@@ -13,6 +13,10 @@ This repository documents one aircraft-side system and its two independent groun
 > [!CAUTION]
 > Verify CubeOrange connector pinout, UART signal levels, common ground, power, and harness wiring against the manuals for the exact hardware before connecting or energizing anything. Perform first checks with propellers removed and follow your approved bench and flight procedures. Diagrams here show logical interfaces; they are not connector pinouts or electrical limits.
 
+## License
+
+Project-authored code, documentation, and assets are licensed under the [MIT License](./LICENSE). Third-party materials are not covered by this license; the manufacturer manuals [`MK32UserManualv10-9d28.pdf`](./uav-mission-suite/docs/MK32UserManualv10-9d28.pdf) and [`ZR10_User_Manual_v1_7_08dd0f1b (2).pdf`](./uav-mission-suite/docs/ZR10_User_Manual_v1_7_08dd0f1b%20(2).pdf), along with other third-party materials, remain subject to their respective copyright and license terms.
+
 ## System profile
 
 | Component | Documented configuration |
