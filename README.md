@@ -15,7 +15,7 @@ This repository documents one aircraft-side system and its two independent groun
 
 ## License
 
-Project-authored code, documentation, and assets are licensed under the [MIT License](./LICENSE). Third-party materials are not covered by this license; the manufacturer manuals [`MK32UserManualv10-9d28.pdf`](./uav-mission-suite/docs/MK32UserManualv10-9d28.pdf) and [`ZR10_User_Manual_v1_7_08dd0f1b (2).pdf`](./uav-mission-suite/docs/ZR10_User_Manual_v1_7_08dd0f1b%20(2).pdf), along with other third-party materials, remain subject to their respective copyright and license terms.
+Project-authored code, documentation, and assets are licensed under the [MIT License](./LICENSE). Third-party materials are not covered by this license; the manufacturer manuals [`MK32UserManualv10-9d28.pdf`](./docs/MK32UserManualv10-9d28.pdf) and [`ZR10_User_Manual_v1_7_08dd0f1b (2).pdf`](./docs/ZR10_User_Manual_v1_7_08dd0f1b%20%282%29.pdf), along with other third-party materials, remain subject to their respective copyright and license terms.
 
 ## System profile
 
@@ -64,6 +64,8 @@ Start the services interactively for initial bench checks. The repository provid
 
 Mission delivery and ESC telemetry use different transports and failure behavior. The mission transmitter retains its image/GPS pair until Unified GCS verifies and acknowledges it; the UDP ESC stream is independent and has no file-delivery acknowledgement.
 
+The mission service writes a paired `N.jpg` detection crop and `N.txt` metadata file. The transmitter sends each pair over TCP in a framed payload containing the image and text sizes and their SHA-256 hashes. Unified GCS verifies both hashes and replies `ACK:<id>:OK`; only then does the transmitter delete the local pair. A dropped link or lost acknowledgement leaves the pair on the Jetson for retry, and repeated delivery is recognized and acknowledged again.
+
 <p align="center">
   <img src="./docs/images/system-data-flow.svg" alt="Separate mission TCP 5055 delivery with hash verification and retry, and dual-ESC telemetry through MAVLink TUNNEL to UDP 5056" width="100%">
 </p>
@@ -87,23 +89,23 @@ Keep ports `14550` and `14551` bound to loopback. Allow inbound TCP `5055` and U
 Unified GCS is the mission-side ground application. It receives and verifies image/GPS detections, organizes them into sessions, displays the offline map, and provides camera, Jetson service, pre-flight, and terminal pages over the configured links.
 
 <p align="center">
-  <img src="./uav-mission-suite/Unified GCS/assets/logo.png" alt="Unified GCS logo" width="84">
+  <img src="./Unified GCS/assets/logo.png" alt="Unified GCS logo" width="84">
 </p>
 
 These existing GCS screenshots are test-setup UI captures, not evidence of live flight or a currently connected aircraft. Addresses and sample values shown in the captures may differ from the documented system profile.
 
-![Unified GCS detections page with example detections and telemetry](./uav-mission-suite/docs/images/app-detections.png)
+![Unified GCS detections page with example detections and telemetry](./docs/images/app-detections.png)
 
 <p><em>Example test-setup screen capture with sample detections. Displayed addresses and values are examples, not evidence of live flight or of the documented .20 ground-PC profile.</em></p>
 
 <table>
   <tr>
-    <td width="50%"><img src="./uav-mission-suite/docs/images/app-gimbal.png" alt="Unified GCS gimbal page with camera preview and controls"><br><em>Gimbal camera and controls</em></td>
-    <td width="50%"><img src="./uav-mission-suite/docs/images/app-preflight.png" alt="Unified GCS pre-flight check page"><br><em>Pre-flight checks</em></td>
+    <td width="50%"><img src="./docs/images/app-gimbal.png" alt="Unified GCS gimbal page with camera preview and controls"><br><em>Gimbal camera and controls</em></td>
+    <td width="50%"><img src="./docs/images/app-preflight.png" alt="Unified GCS pre-flight check page"><br><em>Pre-flight checks</em></td>
   </tr>
   <tr>
-    <td><img src="./uav-mission-suite/docs/images/app-connection.png" alt="Unified GCS connection settings"><br><em>Jetson and camera connection settings</em></td>
-    <td><img src="./uav-mission-suite/docs/images/app-services.png" alt="Unified GCS Jetson services log page"><br><em>Jetson service logs</em></td>
+    <td><img src="./docs/images/app-connection.png" alt="Unified GCS connection settings"><br><em>Jetson and camera connection settings</em></td>
+    <td><img src="./docs/images/app-services.png" alt="Unified GCS Jetson services log page"><br><em>Jetson service logs</em></td>
   </tr>
 </table>
 
@@ -142,6 +144,16 @@ sudo apt install ./esc-telemetry-studio_1.0.0_amd64.deb
 On Windows, run each `.exe` installer and follow its prompts. Allow Unified GCS and UDP port `5056` through the ground-PC firewall when prompted.
 
 After installation, configure Unified GCS for Jetson SSH host `192.168.144.10`, user `jetson`, and camera `192.168.144.25`. Start the Detections receiver from the app before expecting mission files. ESC Telemetry Studio listens on UDP `5056`.
+
+To run Unified GCS directly from source:
+
+```bash
+cd "Unified GCS"
+python3 -m pip install --user -r requirements.txt
+./run_gcs.sh
+```
+
+On Windows, run `py -m pip install -r requirements.txt` in the `Unified GCS` directory and then run `run_gcs.bat`.
 
 ## Setup
 
@@ -204,8 +216,8 @@ Clone this repository on the Jetson and copy the deployment files:
 ```bash
 git clone https://github.com/narimonjonmurodov/uav-project.git ~/uav-project
 mkdir -p ~/uav/mission ~/uav/forwarders
-cp -a ~/uav-project/uav-mission-suite/jetson/mission/. ~/uav/mission/
-cp -a ~/uav-project/uav-mission-suite/jetson/forwarders/. ~/uav/forwarders/
+cp -a ~/uav-project/jetson/mission/. ~/uav/mission/
+cp -a ~/uav-project/jetson/forwarders/. ~/uav/forwarders/
 chmod +x ~/uav/mission/*.sh
 ```
 
@@ -232,6 +244,13 @@ bash ~/uav/mission/start_transmitter.sh
 ```
 
 The mission wrapper waits for camera reachability before starting `run.py`. After interactive validation, configure optional systemd units with the deployed paths and user `jetson`; the unit definitions are not included here.
+
+The `jetson/systemd/unbuffered-logs.conf` drop-in enables unbuffered Python logging for a systemd service:
+
+```ini
+[Service]
+Environment=PYTHONUNBUFFERED=1
+```
 
 ### 3. Configure the ground network and receivers
 
@@ -287,11 +306,11 @@ For any flight, follow the aircraft's approved checklist and operating limits, v
 uav-project/
 ├── docs/images/                         README guide illustrations and diagrams
 ├── Flight-Controler-Ardupilot/          CubeOrange Lua dual-ESC reader
-├── uav-mission-suite/
-│   ├── Unified GCS/                     Ground application source
-│   ├── jetson/mission/                  Vision, camera, and detection transmitter
-│   ├── jetson/forwarders/               MAVLink splitter and ESC forwarder
-│   └── docs/images/                     Unified GCS screenshots and source docs
+├── Unified GCS/                         Ground application source
+├── jetson/
+│   ├── mission/                         Vision, camera, and detection transmitter
+│   ├── forwarders/                      MAVLink splitter and ESC forwarder
+│   └── systemd/                         Python unbuffered-log drop-in
 └── esc-telemetry-studio/                ESC dashboard source and screenshots
 ```
 
@@ -302,5 +321,5 @@ The [v1.0.0 GitHub release](https://github.com/narimonjonmurodov/uav-project/rel
 - [ArduPilot Lua scripting setup and API](https://ardupilot.org/dev/docs/common-lua-scripts.html)
 - [ArduPilot serial port options and logical-to-physical mapping](https://ardupilot.org/copter/docs/common-serial-options.html)
 - [CubeOrange documentation](https://ardupilot.org/copter/docs/common-cubeorange-overview.html)
-- [SIYI ZR10 user manual](./uav-mission-suite/docs/ZR10_User_Manual_v1_7_08dd0f1b%20%282%29.pdf)
-- [MAVLink routing and telemetry setup notes](./uav-mission-suite/docs/MK32UserManualv10-9d28.pdf)
+- [SIYI ZR10 user manual](./docs/ZR10_User_Manual_v1_7_08dd0f1b%20%282%29.pdf)
+- [MAVLink routing and telemetry setup notes](./docs/MK32UserManualv10-9d28.pdf)
