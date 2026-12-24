@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="900" viewBox="0 0 1480 900" role="img" aria-labelledby="title desc">
+  <title id="title">Jetson service startup and local port flow</title>
+  <desc id="desc">The Jetson opens its confirmed flight-controller UART in mav_splitter, then forwards local MAVLink to the ESC forwarder on UDP 14550 and mission run.py on UDP 14551. The mission wrapper waits for the ZR10 camera, while air_transmitter watches the shared images folder and retries delivery to Unified GCS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087e8b"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c47b19"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#477da5"/></marker>
+  </defs>
+  <rect width="1480" height="900" rx="26" fill="#f3f8fa"/>
+  <text x="48" y="58" fill="#102b3f" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="29" font-weight="800">Jetson services · start the splitter, then its consumers</text>
+  <text x="50" y="88" fill="#617783" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15">Bench-start each process first. The repository includes entrypoints, not preconfigured systemd unit files.</text>
+
+  <rect x="38" y="120" width="930" height="676" rx="20" fill="#e7f3f4" stroke="#b9dadd" stroke-width="2"/>
+  <rect x="990" y="120" width="452" height="676" rx="20" fill="#fff" stroke="#cfdee5" stroke-width="2"/>
+  <text x="64" y="157" fill="#087e8b" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="1.8">JETSON AGX ORIN 64GB · JETPACK 6.2</text>
+  <text x="1018" y="157" fill="#476579" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="1.8">AIRCRAFT / GROUND PEERS</text>
+
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <rect x="67" y="194" width="250" height="110" rx="14" fill="#fff" stroke="#c9d9e1"/>
+    <circle cx="92" cy="219" r="15" fill="#e2f2f3"/>
+    <text x="92" y="224" fill="#087e8b" text-anchor="middle" font-size="12" font-weight="800">FC</text>
+    <text x="118" y="220" fill="#102b3f" font-size="14" font-weight="800">CubeOrange</text>
+    <text x="88" y="253" fill="#365465" font-size="12.5">TELEM2 / SERIAL2 · MAVLink2</text>
+    <text x="88" y="278" fill="#617783" font-size="12.5">UART at 115200 baud</text>
+
+    <rect x="365" y="194" width="310" height="110" rx="14" fill="#fff" stroke="#8fb5c5" stroke-width="2"/>
+    <circle cx="392" cy="219" r="15" fill="#e2f2f3"/>
+    <text x="392" y="224" fill="#087e8b" text-anchor="middle" font-size="12" font-weight="800">1</text>
+    <text x="418" y="220" fill="#102b3f" font-size="15" font-weight="800">mav_splitter.py</text>
+    <text x="386" y="253" fill="#365465" font-size="12.5">Opens confirmed /dev/ttyTHS* UART</text>
+    <text x="386" y="278" fill="#617783" font-size="12.5">Copies MAVLink bytes unchanged</text>
+
+    <rect x="714" y="194" width="222" height="110" rx="14" fill="#fff" stroke="#c9d9e1"/>
+    <circle cx="739" cy="219" r="15" fill="#fff0d9"/>
+    <text x="739" y="224" fill="#a56817" text-anchor="middle" font-size="12" font-weight="800">2</text>
+    <text x="765" y="220" fill="#102b3f" font-size="14" font-weight="800">Local fan-out</text>
+    <text x="735" y="253" fill="#c47b19" font-size="12.5" font-weight="700">UDP 14550</text>
+    <text x="735" y="278" fill="#477da5" font-size="12.5" font-weight="700">UDP 14551</text>
+
+    <rect x="365" y="356" width="260" height="112" rx="14" fill="#fff" stroke="#e2c89d"/>
+    <circle cx="392" cy="381" r="15" fill="#fff0d9"/>
+    <text x="392" y="386" fill="#a56817" text-anchor="middle" font-size="12" font-weight="800">3</text>
+    <text x="418" y="382" fill="#102b3f" font-size="14" font-weight="800">esc_forwarder.py</text>
+    <text x="386" y="415" fill="#617783" font-size="12.5">Reads TUNNEL on local 14550</text>
+    <text x="386" y="440" fill="#c47b19" font-size="12.5" font-weight="700">Sends JSON to UDP 5056</text>
+
+    <rect x="662" y="356" width="274" height="112" rx="14" fill="#fff" stroke="#c9d9e1"/>
+    <circle cx="689" cy="381" r="15" fill="#e2f2f3"/>
+    <text x="689" y="386" fill="#087e8b" text-anchor="middle" font-size="12" font-weight="800">4</text>
+    <text x="715" y="382" fill="#102b3f" font-size="14" font-weight="800">start_mission.sh → run.py</text>
+    <text x="683" y="415" fill="#617783" font-size="12.5">Waits for camera; reads RTSP + 14551</text>
+    <text x="683" y="440" fill="#477da5" font-size="12.5">Writes detection image/GPS pairs</text>
+
+    <rect x="662" y="520" width="274" height="92" rx="14" fill="#f8fbfc" stroke="#c9d9e1" stroke-dasharray="6 5"/>
+    <text x="685" y="552" fill="#102b3f" font-size="14" font-weight="800">mission/images/</text>
+    <text x="685" y="577" fill="#617783" font-size="12.5">N.jpg + N.txt · shared output folder</text>
+    <text x="685" y="598" fill="#708492" font-size="11.5">air_transmitter watches for complete pairs</text>
+
+    <rect x="365" y="520" width="260" height="92" rx="14" fill="#fff" stroke="#b9dadd"/>
+    <circle cx="392" cy="545" r="15" fill="#e2f2f3"/>
+    <text x="392" y="550" fill="#087e8b" text-anchor="middle" font-size="12" font-weight="800">5</text>
+    <text x="418" y="546" fill="#102b3f" font-size="14" font-weight="800">start_transmitter.sh</text>
+    <text x="386" y="578" fill="#365465" font-size="12.5">Runs air_transmitter.py</text>
+    <text x="386" y="598" fill="#087e8b" font-size="12" font-weight="700">Retries TCP 5055 until ACK</text>
+
+    <rect x="365" y="650" width="571" height="94" rx="14" fill="#fff" stroke="#b9dadd"/>
+    <text x="390" y="681" fill="#102b3f" font-size="14" font-weight="800">Suggested manual bench order</text>
+    <text x="390" y="708" fill="#365465" font-size="12.5">1 · splitter   2 · ESC forwarder   3 · mission wrapper   4 · transmitter</text>
+    <text x="390" y="730" fill="#708492" font-size="11.5">Configure copied scripts first; systemd unit definitions are a deployment choice.</text>
+
+    <rect x="1018" y="194" width="396" height="122" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="1042" y="227" fill="#102b3f" font-size="15" font-weight="800">SIYI ZR10 · 192.168.144.25</text>
+    <text x="1042" y="255" fill="#477da5" font-size="13" font-weight="700">RTSP 8554 → run.py</text>
+    <text x="1042" y="282" fill="#617783" font-size="12.5">Mission wrapper waits for camera reachability.</text>
+
+    <rect x="1018" y="368" width="396" height="122" rx="14" fill="#fff8ed" stroke="#e2c89d"/>
+    <text x="1042" y="401" fill="#102b3f" font-size="15" font-weight="800">ESC Telemetry Studio</text>
+    <text x="1042" y="429" fill="#c47b19" font-size="13" font-weight="700">UDP listener 5056</text>
+    <text x="1042" y="456" fill="#617783" font-size="12.5">Ground PC · 192.168.144.20</text>
+
+    <rect x="1018" y="542" width="396" height="122" rx="14" fill="#eaf5ee" stroke="#b9d9c2"/>
+    <text x="1042" y="575" fill="#102b3f" font-size="15" font-weight="800">Unified GCS</text>
+    <text x="1042" y="603" fill="#087e8b" font-size="13" font-weight="700">TCP receiver 5055 · detections</text>
+    <text x="1042" y="630" fill="#617783" font-size="12.5">SSH 22 · services/admin · Jetson .10</text>
+    <text x="1042" y="652" fill="#477da5" font-size="12.5">UDP 37260 · gimbal commands to ZR10</text>
+
+    <rect x="1018" y="694" width="396" height="50" rx="12" fill="#eaf2f6"/>
+    <text x="1040" y="725" fill="#476579" font-size="12.5" font-weight="700">GCS → Jetson SSH 22 · GCS → ZR10 UDP 37260</text>
+  </g>
+
+  <g fill="none" stroke-width="2.7">
+    <path d="M317 249H357" stroke="#087e8b" marker-end="url(#arrow)"/>
+    <path d="M675 249H706" stroke="#087e8b" marker-end="url(#arrow)"/>
+    <path d="M825 304V330H495V348" stroke="#c47b19" marker-end="url(#arrow-amber)"/>
+    <path d="M825 304V338H798V348" stroke="#477da5" marker-end="url(#arrow-blue)"/>
+    <path d="M495 356V326H980V429H1010" stroke="#c47b19" marker-end="url(#arrow-amber)"/>
+    <path d="M799 468V512" stroke="#087e8b" marker-end="url(#arrow)"/>
+    <path d="M662 566H633" stroke="#087e8b" marker-end="url(#arrow)"/>
+    <path d="M365 566H342V630H980V603H1010" stroke="#087e8b" marker-end="url(#arrow)"/>
+    <path d="M1018 255H958V412H944" stroke="#477da5" stroke-dasharray="7 6" marker-end="url(#arrow-blue)"/>
+  </g>
+</svg>

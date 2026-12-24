@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="820" viewBox="0 0 1460 820" role="img" aria-labelledby="title desc">
+  <title id="title">Logical hardware connections and network addressing</title>
+  <desc id="desc">The two Hobbywing ESC telemetry UARTs connect to CubeOrange SERIAL3 and SERIAL4. CubeOrange TELEM2, SERIAL2 connects to the Jetson UART. The Jetson, SIYI ZR10, and ground PC use the documented IP addresses on a shared datalink subnet.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087e8b"/></marker>
+    <marker id="arrow-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#477da5"/></marker>
+  </defs>
+  <rect width="1460" height="820" rx="26" fill="#f3f8fa"/>
+  <text x="46" y="58" fill="#102b3f" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="29" font-weight="800">Hardware connections · logical interfaces, not a pinout</text>
+  <text x="48" y="88" fill="#617783" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15">Use the equipment manuals to verify connector pins, signal voltage, common ground, and power before connecting hardware.</text>
+
+  <rect x="38" y="120" width="1384" height="340" rx="20" fill="#fff" stroke="#cfdee5" stroke-width="2"/>
+  <text x="64" y="157" fill="#476579" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="1.8">FLIGHT-CONTROLLER UART LINKS</text>
+
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <rect x="72" y="187" width="280" height="88" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <circle cx="102" cy="231" r="15" fill="#e2f2f3"/>
+    <path d="M94 231h16M102 223v16" stroke="#087e8b" stroke-width="2"/>
+    <text x="130" y="224" fill="#102b3f" font-size="15" font-weight="800">Hobbywing ESC 1</text>
+    <text x="130" y="248" fill="#617783" font-size="13">Platinum HV 260A SBEC V5</text>
+
+    <rect x="72" y="309" width="280" height="88" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <circle cx="102" cy="353" r="15" fill="#e2f2f3"/>
+    <path d="M94 353h16M102 345v16" stroke="#087e8b" stroke-width="2"/>
+    <text x="130" y="346" fill="#102b3f" font-size="15" font-weight="800">Hobbywing ESC 2</text>
+    <text x="130" y="370" fill="#617783" font-size="13">Platinum HV 260A SBEC V5</text>
+
+    <rect x="510" y="194" width="390" height="208" rx="16" fill="#f3f8fa" stroke="#8fb5c5" stroke-width="2"/>
+    <rect x="540" y="218" width="38" height="38" rx="9" fill="#e2f2f3"/>
+    <path d="M548 226h22v22h-22zM545 232h3M570 232h3M555 223v3M563 223v3" fill="none" stroke="#087e8b" stroke-width="1.8"/>
+    <text x="594" y="238" fill="#102b3f" font-size="19" font-weight="800">CubeOrange</text>
+    <text x="542" y="283" fill="#365465" font-size="14" font-weight="700">SERIAL3 · protocol 28 · baud 115</text>
+    <text x="542" y="309" fill="#365465" font-size="14" font-weight="700">SERIAL4 · protocol 28 · baud 115</text>
+    <text x="542" y="347" fill="#365465" font-size="14" font-weight="700">SERIAL2 / TELEM2 · MAVLink2 · baud 115</text>
+    <text x="542" y="376" fill="#708492" font-size="12.5">115 means 115200 baud in ArduPilot parameters.</text>
+
+    <rect x="1022" y="194" width="350" height="208" rx="16" fill="#f3f8fa" stroke="#8fb5c5" stroke-width="2"/>
+    <circle cx="1059" cy="238" r="18" fill="#e2f2f3"/>
+    <path d="M1047 238h24M1059 226v24M1052 231l14 14M1066 231l-14 14" stroke="#087e8b" stroke-width="1.8"/>
+    <text x="1092" y="234" fill="#102b3f" font-size="17" font-weight="800">Jetson AGX Orin 64GB</text>
+    <text x="1048" y="283" fill="#365465" font-size="14">Confirmed Jetson UART device</text>
+    <text x="1048" y="307" fill="#365465" font-size="14">mav_splitter.py · 115200 baud</text>
+    <text x="1048" y="347" fill="#708492" font-size="12.5">Discover the actual /dev/ttyTHS* path on</text>
+    <text x="1048" y="367" fill="#708492" font-size="12.5">the deployed image; do not assume the default.</text>
+  </g>
+
+  <g fill="none" stroke="#087e8b" stroke-width="3">
+    <path d="M352 231H500" marker-end="url(#arrow)"/>
+    <path d="M352 353H500" marker-end="url(#arrow)"/>
+    <path d="M900 298H1012" marker-end="url(#arrow)"/>
+  </g>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12.5" font-weight="800" text-anchor="middle">
+    <rect x="382" y="202" width="98" height="25" rx="12" fill="#e2f2f3"/>
+    <text x="431" y="219" fill="#17535a">ESC 1 → SERIAL3</text>
+    <rect x="382" y="324" width="98" height="25" rx="12" fill="#e2f2f3"/>
+    <text x="431" y="341" fill="#17535a">ESC 2 → SERIAL4</text>
+    <rect x="918" y="267" width="91" height="25" rx="12" fill="#e2f2f3"/>
+    <text x="963" y="284" fill="#17535a">TELEM2 / SERIAL2</text>
+  </g>
+
+  <rect x="38" y="488" width="1384" height="280" rx="20" fill="#fff" stroke="#cfdee5" stroke-width="2"/>
+  <text x="64" y="526" fill="#476579" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="1.8">IP ENDPOINTS · USE THE ACTUAL DATALINK INTERFACES</text>
+  <path d="M198 585H1264" fill="none" stroke="#b8d0d9" stroke-width="5" stroke-linecap="round"/>
+  <path d="M238 585v27M730 585v27M1215 585v27" fill="none" stroke="#b8d0d9" stroke-width="3"/>
+
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <rect x="74" y="612" width="330" height="112" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="98" y="644" fill="#102b3f" font-size="16" font-weight="800">Ground PC · Unified GCS</text>
+    <text x="98" y="670" fill="#087e8b" font-size="14" font-weight="700">192.168.144.20 / 24</text>
+    <text x="98" y="699" fill="#617783" font-size="12.5">TCP 5055 receive · SSH 22 · UDP 37260 control</text>
+
+    <rect x="566" y="612" width="330" height="112" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="590" y="644" fill="#102b3f" font-size="16" font-weight="800">SIYI ZR10 · camera + gimbal</text>
+    <text x="590" y="670" fill="#477da5" font-size="14" font-weight="700">192.168.144.25 / 24</text>
+    <text x="590" y="699" fill="#617783" font-size="12.5">RTSP 8554 to Jetson · gimbal UDP 37260</text>
+
+    <rect x="1058" y="612" width="330" height="112" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="1082" y="644" fill="#102b3f" font-size="16" font-weight="800">Jetson · companion computer</text>
+    <text x="1082" y="670" fill="#087e8b" font-size="14" font-weight="700">192.168.144.10 / 24</text>
+    <text x="1082" y="699" fill="#617783" font-size="12.5">SSH target · mission + ESC data senders</text>
+  </g>
+
+  <text x="48" y="798" fill="#617783" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12.5">Subnet mask: 255.255.255.0. Address assignment does not establish physical topology; confirm interface routing, harness, voltage, and ground for your equipment.</text>
+</svg>

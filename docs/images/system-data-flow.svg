@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="900" viewBox="0 0 1480 900" role="img" aria-labelledby="title desc">
+  <title id="title">Mission and dual-ESC data flows</title>
+  <desc id="desc">The mission path sends image and GPS pairs from the Jetson to Unified GCS over TCP 5055 and retains files until a verified acknowledgement. Independently, ESC telemetry travels through MAVLink TUNNEL and the Jetson forwarder to ESC Telemetry Studio over UDP 5056.</desc>
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087e8b"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c47b19"/></marker>
+  </defs>
+  <rect width="1480" height="900" rx="26" fill="#f3f8fa"/>
+  <text x="48" y="58" fill="#102b3f" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="29" font-weight="800">Two data paths · different payloads, different transports</text>
+  <text x="50" y="88" fill="#617783" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15">Both originate onboard the same aircraft system, then terminate in separate ground applications.</text>
+
+  <rect x="38" y="120" width="1404" height="392" rx="20" fill="#fff" stroke="#b9dadd" stroke-width="2"/>
+  <rect x="60" y="142" width="260" height="30" rx="15" fill="#e2f2f3"/>
+  <text x="78" y="162" fill="#17535a" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="800" letter-spacing="1.2">MISSION DETECTIONS · TCP</text>
+
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <rect x="70" y="224" width="250" height="142" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="94" y="258" fill="#102b3f" font-size="16" font-weight="800">run.py</text>
+    <text x="94" y="284" fill="#617783" font-size="13">RTSP camera · 8554</text>
+    <text x="94" y="308" fill="#617783" font-size="13">MAVLink/GPS · local 14551</text>
+    <text x="94" y="342" fill="#477da5" font-size="12" font-weight="700">person detection + tracking</text>
+
+    <rect x="365" y="224" width="250" height="142" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="389" y="258" fill="#102b3f" font-size="16" font-weight="800">Mission output folder</text>
+    <text x="389" y="286" fill="#365465" font-size="13" font-weight="700">images/N.jpg + N.txt</text>
+    <text x="389" y="310" fill="#617783" font-size="13">640 × 640 image + GPS/flight data</text>
+    <text x="389" y="342" fill="#708492" font-size="12">Pair is kept onboard until verified.</text>
+
+    <rect x="660" y="224" width="250" height="142" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="684" y="258" fill="#102b3f" font-size="16" font-weight="800">air_transmitter.py</text>
+    <text x="684" y="286" fill="#617783" font-size="13">watches for complete pairs</text>
+    <text x="684" y="310" fill="#087e8b" font-size="13" font-weight="700">TCP client · 5055</text>
+    <text x="684" y="342" fill="#708492" font-size="12">Sends sizes and SHA-256 values.</text>
+
+    <rect x="955" y="224" width="250" height="142" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="979" y="258" fill="#102b3f" font-size="16" font-weight="800">Unified GCS</text>
+    <text x="979" y="286" fill="#617783" font-size="13">TCP listener · 5055</text>
+    <text x="979" y="310" fill="#617783" font-size="13">checks both file hashes</text>
+    <text x="979" y="342" fill="#087e8b" font-size="12" font-weight="700">saves into a detection session</text>
+
+    <rect x="1250" y="224" width="160" height="142" rx="14" fill="#eaf5ee" stroke="#b9d9c2"/>
+    <text x="1272" y="260" fill="#214d31" font-size="15" font-weight="800">Verified</text>
+    <text x="1272" y="286" fill="#42694e" font-size="12.5">ACK:&lt;id&gt;:OK</text>
+    <text x="1272" y="314" fill="#42694e" font-size="12">then remove</text>
+    <text x="1272" y="334" fill="#42694e" font-size="12">the local pair</text>
+  </g>
+
+  <g fill="none" stroke="#087e8b" stroke-width="3">
+    <path d="M320 294H357" marker-end="url(#arrow-teal)"/>
+    <path d="M615 294H652" marker-end="url(#arrow-teal)"/>
+    <path d="M910 294H947" marker-end="url(#arrow-teal)"/>
+    <path d="M1205 294H1242" marker-end="url(#arrow-teal)"/>
+  </g>
+  <path d="M1328 375V416H785V375" fill="none" stroke="#087e8b" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrow-teal)"/>
+  <text x="1032" y="440" fill="#087e8b" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12.5" font-weight="700">ACK is returned only after verification</text>
+  <rect x="69" y="458" width="1341" height="34" rx="10" fill="#fff4e3"/>
+  <text x="88" y="480" fill="#79511c" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12.5" font-weight="700">If the link drops or the ACK is missing/invalid, the files stay on the Jetson and are retried; this TCP path is independent of ESC telemetry.</text>
+
+  <rect x="38" y="536" width="1404" height="322" rx="20" fill="#fff" stroke="#e2c89d" stroke-width="2"/>
+  <rect x="60" y="558" width="300" height="30" rx="15" fill="#fff0d9"/>
+  <text x="78" y="578" fill="#79511c" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="800" letter-spacing="1.2">DUAL-ESC TELEMETRY · UDP</text>
+
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <rect x="70" y="644" width="230" height="130" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="92" y="677" fill="#102b3f" font-size="15" font-weight="800">2 × Hobbywing ESC</text>
+    <text x="92" y="703" fill="#617783" font-size="12.5">UART · SERIAL3 / SERIAL4</text>
+    <text x="92" y="731" fill="#617783" font-size="12.5">CubeOrange Lua reader</text>
+    <text x="92" y="756" fill="#708492" font-size="11.5">MAVLink TUNNEL frames</text>
+
+    <rect x="340" y="644" width="230" height="130" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="362" y="677" fill="#102b3f" font-size="15" font-weight="800">CubeOrange → TELEM2</text>
+    <text x="362" y="703" fill="#617783" font-size="12.5">SERIAL2 · MAVLink2</text>
+    <text x="362" y="731" fill="#617783" font-size="12.5">Jetson UART</text>
+    <text x="362" y="756" fill="#708492" font-size="11.5">baud configured to 115200</text>
+
+    <rect x="610" y="644" width="230" height="130" rx="14" fill="#f7fafb" stroke="#c9d9e1"/>
+    <text x="632" y="677" fill="#102b3f" font-size="15" font-weight="800">mav_splitter.py</text>
+    <text x="632" y="703" fill="#617783" font-size="12.5">copies MAVLink unchanged</text>
+    <text x="632" y="731" fill="#c47b19" font-size="12.5" font-weight="700">local UDP 14550</text>
+    <text x="632" y="756" fill="#617783" font-size="12.5">for ESC forwarder</text>
+
+    <rect x="880" y="644" width="230" height="130" rx="14" fill="#f7fafb" stroke="#e2c89d"/>
+    <text x="902" y="677" fill="#102b3f" font-size="15" font-weight="800">esc_forwarder.py</text>
+    <text x="902" y="703" fill="#617783" font-size="12.5">decodes TUNNEL frames</text>
+    <text x="902" y="731" fill="#c47b19" font-size="12.5" font-weight="700">UDP target · :5056</text>
+    <text x="902" y="756" fill="#617783" font-size="12.5">192.168.144.20</text>
+
+    <rect x="1150" y="644" width="260" height="130" rx="14" fill="#fff8ed" stroke="#e2c89d"/>
+    <text x="1172" y="677" fill="#102b3f" font-size="15" font-weight="800">ESC Telemetry Studio</text>
+    <text x="1172" y="703" fill="#617783" font-size="12.5">ground UDP listener · 5056</text>
+    <text x="1172" y="731" fill="#c47b19" font-size="12.5" font-weight="700">separate dashboard + recorder</text>
+    <text x="1172" y="756" fill="#708492" font-size="11.5">UDP stream has no file ACK.</text>
+  </g>
+
+  <g fill="none" stroke="#c47b19" stroke-width="3">
+    <path d="M300 709H332" marker-end="url(#arrow-amber)"/>
+    <path d="M570 709H602" marker-end="url(#arrow-amber)"/>
+    <path d="M840 709H872" marker-end="url(#arrow-amber)"/>
+    <path d="M1110 709H1142" marker-end="url(#arrow-amber)"/>
+  </g>
+  <text x="414" y="828" fill="#477da5" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">In parallel, the splitter sends a second local copy to run.py on UDP 14551 for mission MAVLink/GPS.</text>
+</svg>

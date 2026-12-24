@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850" role="img" aria-labelledby="title desc">
+  <title id="title">Integrated fixed-wing UAV system architecture</title>
+  <desc id="desc">The CubeOrange and two Hobbywing ESCs feed a Jetson companion computer. The Jetson runs mission and ESC services, connects to a SIYI ZR10, and sends separate data streams to Unified GCS and ESC Telemetry Studio.</desc>
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087e8b"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#477da5"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c47b19"/></marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6c8290"/></marker>
+  </defs>
+  <rect width="1500" height="850" rx="26" fill="#f3f8fa"/>
+  <text x="48" y="58" fill="#102b3f" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="29" font-weight="800">A single aircraft system, two independent telemetry paths</text>
+  <text x="50" y="88" fill="#617783" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15">Physical components, onboard services, and ground applications · documented configuration, not a live system view</text>
+
+  <rect x="38" y="116" width="350" height="650" rx="20" fill="#eaf2f6" stroke="#cfdee5" stroke-width="2"/>
+  <rect x="410" y="116" width="650" height="650" rx="20" fill="#e7f3f4" stroke="#b9dadd" stroke-width="2"/>
+  <rect x="1082" y="116" width="380" height="650" rx="20" fill="#fff" stroke="#cfdee5" stroke-width="2"/>
+  <text x="62" y="153" fill="#476579" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="1.8">AIRFRAME HARDWARE</text>
+  <text x="434" y="153" fill="#087e8b" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="1.8">COMPANION COMPUTER</text>
+  <text x="1106" y="153" fill="#476579" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="1.8">GROUND NETWORK</text>
+
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <rect x="65" y="178" width="296" height="76" rx="12" fill="#fff" stroke="#c9d9e1"/>
+    <circle cx="91" cy="216" r="13" fill="#dff1f2"/>
+    <path d="M85 216h12M91 210v12" stroke="#087e8b" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="116" y="207" fill="#102b3f" font-size="15" font-weight="800">Hobbywing ESC 1</text>
+    <text x="116" y="230" fill="#617783" font-size="13">Platinum HV 260A SBEC V5</text>
+
+    <rect x="65" y="270" width="296" height="76" rx="12" fill="#fff" stroke="#c9d9e1"/>
+    <circle cx="91" cy="308" r="13" fill="#dff1f2"/>
+    <path d="M85 308h12M91 302v12" stroke="#087e8b" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="116" y="299" fill="#102b3f" font-size="15" font-weight="800">Hobbywing ESC 2</text>
+    <text x="116" y="322" fill="#617783" font-size="13">Platinum HV 260A SBEC V5</text>
+
+    <rect x="65" y="390" width="296" height="112" rx="14" fill="#fff" stroke="#8fb5c5" stroke-width="2"/>
+    <rect x="82" y="408" width="30" height="30" rx="8" fill="#eaf2f6"/>
+    <path d="M89 415h16v16H89zM86 420h3M105 420h3M94 412v3M100 412v3" fill="none" stroke="#466887" stroke-width="1.8"/>
+    <text x="126" y="423" fill="#102b3f" font-size="15" font-weight="800">CubeOrange</text>
+    <text x="83" y="458" fill="#365465" font-size="13">ArduCopter 4.5.7 · Lua ESC reader</text>
+    <text x="83" y="480" fill="#708492" font-size="12">SERIAL3 / SERIAL4 → SERIAL2 (TELEM2)</text>
+
+    <rect x="65" y="626" width="296" height="92" rx="14" fill="#fff" stroke="#c9d9e1"/>
+    <circle cx="93" cy="668" r="15" fill="#e9eef5"/>
+    <path d="M83 668h20M93 658v20M85 660l16 16M101 660l-16 16" stroke="#477da5" stroke-width="1.6"/>
+    <text x="122" y="662" fill="#102b3f" font-size="15" font-weight="800">SIYI ZR10</text>
+    <text x="122" y="685" fill="#617783" font-size="13">RTSP camera · gimbal control</text>
+    <text x="83" y="706" fill="#708492" font-size="12">192.168.144.25</text>
+
+    <rect x="438" y="178" width="594" height="76" rx="14" fill="#fff" stroke="#8fb5c5" stroke-width="2"/>
+    <circle cx="466" cy="216" r="14" fill="#dff1f2"/>
+    <path d="M456 216h20M466 206v20M460 210l12 12M472 210l-12 12" stroke="#087e8b" stroke-width="1.7"/>
+    <text x="492" y="207" fill="#102b3f" font-size="17" font-weight="800">NVIDIA Jetson AGX Orin 64GB</text>
+    <text x="492" y="230" fill="#617783" font-size="13">JetPack 6.2 · L4T 36.4.3 · aircraft-side companion computer</text>
+
+    <rect x="438" y="278" width="282" height="80" rx="12" fill="#fff" stroke="#c9d9e1"/>
+    <text x="458" y="308" fill="#102b3f" font-size="14" font-weight="800">mav_splitter.py</text>
+    <text x="458" y="331" fill="#617783" font-size="12.5">UART → loopback UDP fan-out</text>
+    <text x="458" y="348" fill="#087e8b" font-size="12" font-weight="700">14550 · 14551</text>
+
+    <rect x="738" y="278" width="294" height="80" rx="12" fill="#fff" stroke="#c9d9e1"/>
+    <text x="758" y="308" fill="#102b3f" font-size="14" font-weight="800">esc_forwarder.py</text>
+    <text x="758" y="331" fill="#617783" font-size="12.5">TUNNEL frames → ESC JSON</text>
+    <text x="758" y="348" fill="#c47b19" font-size="12" font-weight="700">UDP target · :5056</text>
+
+    <rect x="438" y="376" width="282" height="100" rx="12" fill="#fff" stroke="#c9d9e1"/>
+    <text x="458" y="405" fill="#102b3f" font-size="14" font-weight="800">run.py · mission vision</text>
+    <text x="458" y="429" fill="#617783" font-size="12.5">RTSP + MAVLink/GPS input</text>
+    <text x="458" y="451" fill="#477da5" font-size="12" font-weight="700">creates image + GPS pairs</text>
+
+    <rect x="738" y="376" width="294" height="100" rx="12" fill="#fff" stroke="#c9d9e1"/>
+    <text x="758" y="405" fill="#102b3f" font-size="14" font-weight="800">air_transmitter.py</text>
+    <text x="758" y="429" fill="#617783" font-size="12.5">retries until matching ACK</text>
+    <text x="758" y="451" fill="#087e8b" font-size="12" font-weight="700">TCP target · :5055</text>
+
+    <rect x="438" y="506" width="594" height="76" rx="12" fill="#f8fbfc" stroke="#c9d9e1" stroke-dasharray="6 5"/>
+    <path d="M463 530h20v26h-20zM468 536h10M468 542h10M468 548h7" fill="none" stroke="#6c8290" stroke-width="1.6"/>
+    <text x="497" y="537" fill="#102b3f" font-size="14" font-weight="800">Shared mission output · images/</text>
+    <text x="497" y="560" fill="#617783" font-size="12.5">run.py writes detection image/GPS files; transmitter watches this folder</text>
+
+    <rect x="1110" y="178" width="324" height="222" rx="14" fill="#f7fafb" stroke="#b9cbd4"/>
+    <rect x="1132" y="201" width="36" height="32" rx="7" fill="#dff1f2"/>
+    <path d="M1140 224v-14h20v14M1137 224h26" fill="none" stroke="#087e8b" stroke-width="2"/>
+    <text x="1183" y="215" fill="#102b3f" font-size="17" font-weight="800">Unified GCS</text>
+    <text x="1132" y="262" fill="#365465" font-size="13">Ground PC · 192.168.144.20</text>
+    <text x="1132" y="288" fill="#087e8b" font-size="13" font-weight="700">TCP 5055 · detections + verified ACK</text>
+    <text x="1132" y="314" fill="#6c8290" font-size="13">SSH 22 · Jetson services and administration</text>
+    <text x="1132" y="340" fill="#477da5" font-size="13">RTSP 8554 · camera preview</text>
+    <text x="1132" y="366" fill="#477da5" font-size="13">UDP 37260 · gimbal commands to ZR10</text>
+
+    <rect x="1110" y="466" width="324" height="164" rx="14" fill="#f7fafb" stroke="#e2c89d"/>
+    <rect x="1132" y="489" width="36" height="32" rx="7" fill="#fff0d9"/>
+    <path d="M1138 513h24M1141 508h18M1144 503h12" stroke="#c47b19" stroke-width="2" stroke-linecap="round"/>
+    <text x="1183" y="503" fill="#102b3f" font-size="17" font-weight="800">ESC Telemetry Studio</text>
+    <text x="1132" y="548" fill="#365465" font-size="13">Ground-side dual-ESC dashboard</text>
+    <text x="1132" y="575" fill="#c47b19" font-size="13" font-weight="700">UDP listener · port 5056</text>
+    <text x="1132" y="602" fill="#708492" font-size="12">Independent from the TCP detection receiver</text>
+  </g>
+
+  <g fill="none" stroke-width="2.5">
+    <path d="M361 445H395V318H433" stroke="#087e8b" marker-end="url(#arrow-teal)"/>
+    <path d="M361 672H395V426H433" stroke="#477da5" marker-end="url(#arrow-blue)"/>
+    <path d="M720 318H732" stroke="#6c8290" marker-end="url(#arrow-gray)"/>
+    <path d="M579 358V370" stroke="#6c8290" marker-end="url(#arrow-gray)"/>
+    <path d="M882 358V370" stroke="#6c8290" marker-end="url(#arrow-gray)"/>
+    <path d="M579 476V500" stroke="#6c8290" marker-end="url(#arrow-gray)"/>
+    <path d="M820 506V480" stroke="#6c8290" marker-end="url(#arrow-gray)"/>
+    <path d="M1032 426H1070V286H1104" stroke="#087e8b" marker-end="url(#arrow-teal)"/>
+    <path d="M1032 318H1080V548H1104" stroke="#c47b19" marker-end="url(#arrow-amber)"/>
+  </g>
+
+  <text x="52" y="804" fill="#617783" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12.5">Logical links only. Confirm connector pinout, electrical levels, common ground, and power from the device manuals before wiring.</text>
+</svg>

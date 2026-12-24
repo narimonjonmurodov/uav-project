@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="500" viewBox="0 0 1440 500" role="img" aria-labelledby="title desc">
+  <title id="title">Integrated fixed-wing UAV systems guide</title>
+  <desc id="desc">A technical illustration of a fixed-wing aircraft beside a field guide overview of its CubeOrange, Jetson, camera, and two ground applications.</desc>
+  <rect width="1440" height="500" rx="28" fill="#f3f8fa"/>
+  <path d="M0 0h1440v12H0z" fill="#087e8b"/>
+  <circle cx="1275" cy="112" r="190" fill="#e1f1f3"/>
+  <circle cx="1275" cy="112" r="132" fill="none" stroke="#bfdfe2" stroke-width="2"/>
+  <circle cx="1275" cy="112" r="84" fill="none" stroke="#bfdfe2" stroke-width="2"/>
+  <path d="M1100 390c88-90 168-119 275-173" fill="none" stroke="#80bfc5" stroke-width="3" stroke-dasharray="7 9"/>
+  <circle cx="1374" cy="217" r="8" fill="#087e8b"/>
+
+  <text x="74" y="92" fill="#087e8b" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="800" letter-spacing="2.5">UAV PROJECT · SYSTEM GUIDE</text>
+  <text x="72" y="158" fill="#102b3f" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="48" font-weight="800">One aircraft, two</text>
+  <text x="72" y="214" fill="#102b3f" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="48" font-weight="800">ground applications.</text>
+  <text x="74" y="258" fill="#526b79" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19">A fixed-wing UAV system for mission video, dual-ESC telemetry,</text>
+  <text x="74" y="286" fill="#526b79" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19">camera control, and ground-station workflows.</text>
+
+  <g transform="translate(78 327)">
+    <rect width="255" height="40" rx="20" fill="#e2f2f3"/>
+    <circle cx="22" cy="20" r="6" fill="#087e8b"/>
+    <text x="40" y="25" fill="#17535a" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="14" font-weight="700">JetPack 6.2 · L4T 36.4.3</text>
+  </g>
+  <g transform="translate(347 327)">
+    <rect width="218" height="40" rx="20" fill="#e9eef5"/>
+    <circle cx="22" cy="20" r="6" fill="#466887"/>
+    <text x="40" y="25" fill="#294a64" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="14" font-weight="700">ArduCopter 4.5.7</text>
+  </g>
+
+  <g transform="translate(792 84)">
+    <rect width="574" height="337" rx="24" fill="#fff" stroke="#d7e4e9" stroke-width="2"/>
+    <text x="34" y="42" fill="#708492" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="1.8">AIRFRAME · TOP VIEW</text>
+    <path d="M264 83c10 0 17 10 18 24l8 84 164 70c16 7 11 22-4 22h-160l-9 68c-2 17-11 25-18 25s-16-8-18-25l-9-68H76c-15 0-20-15-4-22l164-70 8-84c1-14 8-24 20-24z" fill="#dbe8ed" stroke="#587585" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M264 97v250" fill="none" stroke="#9bb2bd" stroke-width="2" stroke-dasharray="5 6"/>
+    <path d="M130 213h268" fill="none" stroke="#b1c3cb" stroke-width="2"/>
+    <rect x="244" y="186" width="40" height="38" rx="8" fill="#087e8b"/>
+    <circle cx="264" cy="205" r="7" fill="#fff"/>
+    <path d="M264 224v34" stroke="#087e8b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="264" cy="264" r="7" fill="#f0a43b"/>
+    <text x="302" y="207" fill="#345161" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">Jetson</text>
+    <text x="302" y="225" fill="#708492" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12">companion computer</text>
+    <path d="M260 281c-64 22-95 41-135 76" fill="none" stroke="#087e8b" stroke-width="2" stroke-dasharray="5 6"/>
+    <text x="45" y="313" fill="#345161" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">CubeOrange</text>
+    <text x="45" y="331" fill="#708492" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12">flight controller</text>
+    <path d="M271 278c54 24 93 47 128 81" fill="none" stroke="#cf8a21" stroke-width="2" stroke-dasharray="5 6"/>
+    <text x="414" y="313" fill="#345161" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">ZR10</text>
+    <text x="414" y="331" fill="#708492" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12">gimbal camera</text>
+  </g>
+
+  <text x="74" y="452" fill="#708492" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13">Documented configuration only · verify aircraft wiring and device compatibility before power-up.</text>
+</svg>
