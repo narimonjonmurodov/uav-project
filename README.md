@@ -38,6 +38,8 @@ Use the addresses on the interfaces connected to the datalink. Confirm reachabil
 
 The aircraft-side services produce two separate streams: mission detections go to Unified GCS over TCP, while ESC telemetry goes to ESC Telemetry Studio over UDP. The camera RTSP feed and gimbal commands are separate from both telemetry streams.
 
+On the Jetson, `mav_splitter.py` reads and routes the flight controller's MAVLink stream to loopback UDP `14550` for the ESC forwarder and `14551` for the vision mission process. The mission process uses the camera's RTSP stream with GStreamer and a TensorRT person detector, then writes detection image/GPS pairs for the transmitter. These are separate services; a problem in one telemetry stream does not by itself prove the other is working.
+
 <p align="center">
   <img src="./docs/images/system-architecture.svg" alt="System architecture showing dual Hobbywing ESCs and CubeOrange feeding Jetson services, SIYI ZR10, Unified GCS, and ESC Telemetry Studio" width="100%">
 </p>
@@ -64,7 +66,9 @@ Start the services interactively for initial bench checks. The repository provid
 
 Mission delivery and ESC telemetry use different transports and failure behavior. The mission transmitter retains its image/GPS pair until Unified GCS verifies and acknowledges it; the UDP ESC stream is independent and has no file-delivery acknowledgement.
 
-The mission service writes a paired `N.jpg` detection crop and `N.txt` metadata file. The transmitter sends each pair over TCP in a framed payload containing the image and text sizes and their SHA-256 hashes. Unified GCS verifies both hashes and replies `ACK:<id>:OK`; only then does the transmitter delete the local pair. A dropped link or lost acknowledgement leaves the pair on the Jetson for retry, and repeated delivery is recognized and acknowledged again.
+The mission service writes a paired 640×640 `N.jpg` detection crop and `N.txt` metadata file. Metadata records `timestamp`, `latitude`, `longitude`, `altitude_msl_m`, `altitude_rel_m`, `heading_deg`, `confidence`, and `gps_status`. The transmitter sends each pair over TCP in a framed payload containing the image and text sizes and their SHA-256 hashes. Unified GCS verifies both hashes and replies `ACK:<id>:OK`; only then does the transmitter delete the local pair. A dropped link or lost acknowledgement leaves the pair on the Jetson for retry, and repeated delivery is recognized and acknowledged again.
+
+The TCP frame is `[4-byte big-endian header length][header JSON][JPG bytes][TXT bytes]`. Its JSON header contains `id`, `jpg_name`, `jpg_size`, `jpg_sha256`, `txt_name`, `txt_size`, and `txt_sha256`. `gps_status` distinguishes no GPS/fix, a valid 2D/3D/DGPS lock, stale data, a lost link, or a missing heartbeat.
 
 <p align="center">
   <img src="./docs/images/system-data-flow.svg" alt="Separate mission TCP 5055 delivery with hash verification and retry, and dual-ESC telemetry through MAVLink TUNNEL to UDP 5056" width="100%">
@@ -88,6 +92,8 @@ Keep ports `14550` and `14551` bound to loopback. Allow inbound TCP `5055` and U
 
 Unified GCS is the mission-side ground application. It receives and verifies image/GPS detections, organizes them into sessions, displays the offline map, and provides camera, Jetson service, pre-flight, and terminal pages over the configured links.
 
+The **Detections** page starts and stops the TCP receiver, shows the received image and flight data, and can check or clear captures still queued on the Jetson. The **Connection** page configures and tests Jetson SSH, the camera, and the images folder. The **Offline map** can save map areas for later use without internet; the **Gimbal** page provides live video and camera controls; **Services** streams read-only Jetson service logs; **Pre-flight** reports readiness checks; and **Terminal** opens a Jetson shell. These tools report connection and system state but do not certify an aircraft or authorize flight.
+
 <p align="center">
   <img src="./Unified GCS/assets/logo.png" alt="Unified GCS logo" width="84">
 </p>
@@ -106,6 +112,13 @@ These existing GCS screenshots are test-setup UI captures, not evidence of live 
   <tr>
     <td><img src="./docs/images/app-connection.png" alt="Unified GCS connection settings"><br><em>Jetson and camera connection settings</em></td>
     <td><img src="./docs/images/app-services.png" alt="Unified GCS Jetson services log page"><br><em>Jetson service logs</em></td>
+  </tr>
+  <tr>
+    <td><img src="./docs/images/app-offline-map.png" alt="Unified GCS offline map with example detections"><br><em>Offline map</em></td>
+    <td><img src="./docs/images/app-terminal.png" alt="Unified GCS Jetson terminal"><br><em>Jetson terminal</em></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="./docs/images/app-services-suggest.png" alt="Unified GCS service-name suggestions"><br><em>Service-name suggestions</em></td>
   </tr>
 </table>
 
@@ -141,11 +154,11 @@ sudo apt install ./unified-gcs_1.0.2_amd64.deb
 sudo apt install ./esc-telemetry-studio_1.0.0_amd64.deb
 ```
 
-On Windows, run each `.exe` installer and follow its prompts. Allow Unified GCS and UDP port `5056` through the ground-PC firewall when prompted.
+On Windows, run each `.exe` installer and follow its prompts. Allow Unified GCS and UDP port `5056` through the ground-PC firewall when prompted; the Unified GCS installer also configures inbound TCP port `5055`.
 
 After installation, configure Unified GCS for Jetson SSH host `192.168.144.10`, user `jetson`, and camera `192.168.144.25`. Start the Detections receiver from the app before expecting mission files. ESC Telemetry Studio listens on UDP `5056`.
 
-To run Unified GCS directly from source:
+To run Unified GCS directly from source, use Python 3.9 or newer on Ubuntu 22.04+ or Windows 10+:
 
 ```bash
 cd "Unified GCS"
@@ -245,6 +258,8 @@ bash ~/uav/mission/start_transmitter.sh
 
 The mission wrapper waits for camera reachability before starting `run.py`. After interactive validation, configure optional systemd units with the deployed paths and user `jetson`; the unit definitions are not included here.
 
+If you create boot services, set their `User`, `WorkingDirectory`, and executable paths to match the deployed copies. The example service order is `mav-splitter` before the vision service; the vision service can start after `network-online.target` and `mav-splitter.service`, while the transmitter starts after `network-online.target`. Configure restart behavior for the deployment. These are setup examples, not unit files included in the repository.
+
 The `jetson/systemd/unbuffered-logs.conf` drop-in enables unbuffered Python logging for a systemd service:
 
 ```ini
@@ -271,6 +286,14 @@ sudo ufw allow 5056/udp
 ```
 
 In Unified GCS, configure Jetson SSH as `jetson@192.168.144.10`, configure the camera as `192.168.144.25`, then start the Detections receiver. ESC Telemetry Studio receives on UDP `5056`. A reachable camera or connected GCS does not by itself verify either telemetry path.
+
+### Before each flight
+
+1. Power on the aircraft and datalink, then connect the ground PC.
+2. In Unified GCS, check the Detections queue and clear old or test captures if appropriate.
+3. Start the Detections receiver before expecting new mission files.
+4. Run the pre-flight check for the configured vision service and review any reported reasons. Treat it as a supplementary check only; complete the approved aircraft checklist and operating procedures regardless of the app result.
+5. If the field has no internet, download the needed offline map area in advance while connected.
 
 ## Bench verification
 
